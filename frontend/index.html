@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Estate Listings Agent</title>
+  <style>
+    /* ── Reset & tokens ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:   #1a1a2e;
+      --blue:   #16213e;
+      --accent: #e63946;
+      --teal:   #457b9d;
+      --light:  #f1faee;
+      --text:   #333;
+      --muted:  #666;
+      --border: #ddd;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,.10);
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #f1faee 0%, #e0eaf5 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    header {
+      background: var(--navy);
+      padding: 24px 0;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,.3);
+    }
+    header h1 { color: #fff; font-size: 1.8rem; font-weight: 700; }
+    header p  { color: #aac5e0; font-size: .95rem; margin-top: 6px; }
+
+    /* ── Main card ───────────────────────────────────────────────────────── */
+    .container {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 16px 60px;
+    }
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 40px;
+    }
+
+    /* ── Section heading ─────────────────────────────────────────────────── */
+    .section-title {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin: 28px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--light);
+    }
+
+    /* ── Form elements ───────────────────────────────────────────────────── */
+    .form-group { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: .88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+    label .req { color: var(--accent); margin-left: 3px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: .93rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(69,123,157,.15);
+    }
+    input.error, select.error { border-color: var(--accent); }
+    .error-msg {
+      color: var(--accent);
+      font-size: .8rem;
+      margin-top: 4px;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ── Multi-checkbox grid ─────────────────────────────────────────────── */
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: all .18s;
+      user-select: none;
+      background: #fafafa;
+    }
+    .chip-label input[type="checkbox"] { display: none; }
+    .chip-label:hover { border-color: var(--teal); background: #eaf3f8; }
+    .chip-label.checked {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    /* ── Collapsible sub-section ─────────────────────────────────────────── */
+    .sub-section {
+      display: none;
+      background: #f7fbfe;
+      border: 1px solid #d0e8f5;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+    .sub-section.visible { display: block; }
+    .sub-section label { color: var(--teal); font-size: .82rem; margin-bottom: 8px; }
+
+    /* ── Amount range groups ─────────────────────────────────────────────── */
+    .range-group { margin-top: 10px; }
+    .range-group-title {
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* ── Phone field with flag ───────────────────────────────────────────── */
+    .phone-wrap { position: relative; }
+    .phone-wrap input { padding-left: 52px; }
+    .phone-flag {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    /* ── Submit button ───────────────────────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 28px;
+      transition: background .2s, transform .1s;
+      letter-spacing: .04em;
+    }
+    .btn-submit:hover  { background: #0f3460; }
+    .btn-submit:active { transform: scale(.98); }
+    .btn-submit:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* ── Toast notification ──────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #222;
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: .92rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+      transition: transform .35s ease, opacity .35s;
+      opacity: 0;
+      z-index: 9999;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    #toast.success { background: #2a9d8f; }
+    #toast.error   { background: #e63946; }
+
+    /* ── Helper text ─────────────────────────────────────────────────────── */
+    .helper { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── Spinner ─────────────────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Responsive ──────────────────────────────────────────────────────── */
+    @media (max-width: 580px) {
+      .card { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏡 Real Estate Listings Agent</h1>
+  <p>Get curated property listings delivered to your WhatsApp &amp; Email</p>
+</header>
+
+<div class="container">
+  <div class="card">
+    <form id="listingForm" novalidate>
+
+      <!-- ── LOCATION ───────────────────────────────────────────────────── -->
+      <div class="section-title">📍 Location (India only)</div>
+
+      <div class="form-group">
+        <label for="state">State / Union Territory <span class="req">*</span></label>
+        <select id="state" name="state" required>
+          <option value="">— Select State —</option>
+        </select>
+        <div class="error-msg" id="state-err">Please select a state.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="district">District <span class="req">*</span></label>
+        <select id="district" name="district" required disabled>
+          <option value="">— Select District —</option>
+        </select>
+        <div class="error-msg" id="district-err">Please select a district.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="town">Town / Village</label>
+        <select id="town" name="town" disabled>
+          <option value="">— Select Town (optional) —</option>
+        </select>
+        <p class="helper">Can't find your town? Leave blank — we'll search the district.</p>
+      </div>
+
+      <!-- ── PROPERTY TYPE ─────────────────────────────────────────────── -->
+      <div class="section-title">🏠 Property Type <span class="req">*</span></div>
+
+      <div class="form-group">
+        <div class="checkbox-grid" id="propertyTypeGrid">
+          <label class="chip-label" onclick="toggleChip(this,'propertyTypes')">
+            <input type="checkbox" value="Residential" />Residential
+          </label>
+          <label class="chip-label" onclick="toggleChip(this,'propertyTypes')">
+            <input type="checkbox" value="Commercial" />Commercial
+          </label>
+          <label class="chip-label" onclick="toggleChip(this,'propertyTypes')">
+            <input type="checkbox" value="Agricultural" />Agricultural
+          </label>
+        </div>
+        <div class="error-msg" id="propertyType-err">Select at least one property type.</div>
+      </div>
+
+      <!-- Residential sub-types (conditional) -->
+      <div class="sub-section" id="residentialSubSection">
+        <label>Residential Sub-Type <span class="req">*</span></label>
+        <div class="checkbox-grid" id="residentialSubGrid">
+          <label class="chip-label" onclick="toggleChip(this,'residentialSubs')">
+            <input type="checkbox" value="1 BHK Flat" />1 BHK Flat
+          </label>
+          <label class="chip-label" onclick="toggleChip(this,'residentialSubs')">
+            <input type="checkbox" value="2 BHK Flat" />2 BHK Flat
+          </label>
+          <label class="chip-label" onclick="toggleChip(this,'residentialSubs')">
+            <input type="checkbox" value="3 BHK Flat" />3 BHK Flat
+          </label>
+          <label class="chip-label" onclick="toggleChip(this,'residentialSubs')">
+            <input type="checkbox" value="4 and above BHK Flat" />4+ BHK Flat
+          </label>
+          <label class="chip-label" onclick="toggleChip(this,'residentialSubs')">
+            <input type="checkbox" value="Standalone house" />Standalone House
+          </label>
+        </div>
+        <div class="error-msg" id="residentialSub-err">Select at least one sub-type.</div>
+      </div>
+
+      <!-- ── PURPOSE ──────────────────────────────────────────────────── -->
+      <div class="section-title">🎯 Purpose <span class="req">*</span></div>
+
+      <div class="form-group">
+        <div class="checkbox-grid" id="purposeGrid">
+          <label class="chip-label" onclick="toggleChip(this,'purposes')">
+            <input type="checkbox" value="Buy" />Buy
+          </label>
+          <label class="chip-label" onclick="toggleChip(this,'purposes')">
+            <input type="checkbox" value="Rent" />Rent
+          </label>
+        </div>
+        <div class="error-msg" id="purpose-err">Select at least one purpose.</div>
+      </div>
+
+      <!-- ── AMOUNT RANGE (dynamic) ────────────────────────────────────── -->
+      <div id="amountSection" style="display:none;">
+        <div class="section-title">💰 Amount Range <span class="req">*</span></div>
+
+        <!-- Buy ranges -->
+        <div class="range-group" id="buyRangeGroup" style="display:none;">
+          <div class="range-group-title">For Buy</div>
+          <div class="checkbox-grid" id="buyRangeGrid">
+            <label class="chip-label" onclick="toggleChip(this,'buyRanges')">
+              <input type="checkbox" value="10k to 50L" />₹10K – 50L
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'buyRanges')">
+              <input type="checkbox" value="50L to 2 Cr" />₹50L – 2Cr
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'buyRanges')">
+              <input type="checkbox" value="2 Cr to 5 Cr" />₹2Cr – 5Cr
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'buyRanges')">
+              <input type="checkbox" value="5 Cr to 10Cr" />₹5Cr – 10Cr
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'buyRanges')">
+              <input type="checkbox" value="10 Cr to 50Cr" />₹10Cr – 50Cr
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'buyRanges')">
+              <input type="checkbox" value="50 Cr+" />₹50Cr+
+            </label>
+          </div>
+          <div class="error-msg" id="buyRange-err">Select at least one buy range.</div>
+        </div>
+
+        <!-- Rent ranges -->
+        <div class="range-group" id="rentRangeGroup" style="display:none;">
+          <div class="range-group-title">For Rent</div>
+          <div class="checkbox-grid" id="rentRangeGrid">
+            <label class="chip-label" onclick="toggleChip(this,'rentRanges')">
+              <input type="checkbox" value="Up to 5k" />Up to ₹5K/mo
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'rentRanges')">
+              <input type="checkbox" value="5k to 10k" />₹5K – 10K/mo
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'rentRanges')">
+              <input type="checkbox" value="10k to 25k" />₹10K – 25K/mo
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'rentRanges')">
+              <input type="checkbox" value="25k to 50k" />₹25K – 50K/mo
+            </label>
+            <label class="chip-label" onclick="toggleChip(this,'rentRanges')">
+              <input type="checkbox" value="50k+" />₹50K+/mo
+            </label>
+          </div>
+          <div class="error-msg" id="rentRange-err">Select at least one rent range.</div>
+        </div>
+      </div>
+
+      <!-- ── CONTACT ───────────────────────────────────────────────────── -->
+      <div class="section-title">📱 Contact Details</div>
+
+      <div class="form-group">
+        <label for="whatsapp">WhatsApp Number <span class="req">*</span></label>
+        <div class="phone-wrap">
+          <span class="phone-flag">📞</span>
+          <input
+            type="tel"
+            id="whatsapp"
+            name="whatsapp"
+            placeholder="+91 98765 43210"
+            required
+          />
+        </div>
+        <p class="helper">Include country code, e.g. +91 for India.</p>
+        <div class="error-msg" id="whatsapp-err">Enter a valid number with country code (e.g. +919876543210).</div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email ID <span class="req">*</span></label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required />
+        <div class="error-msg" id="email-err">Enter a valid email address.</div>
+      </div>
+
+      <!-- ── FREQUENCY ─────────────────────────────────────────────────── -->
+      <div class="section-title">🗓️ Delivery Frequency</div>
+
+      <div class="form-group">
+        <label for="frequency">How often should we send you listings? <span class="req">*</span></label>
+        <select id="frequency" name="frequency" required>
+          <option value="3days">Once every 3 days</option>
+          <option value="7days" selected>Once every 7 days</option>
+          <option value="30days">Once every 30 days</option>
+        </select>
+        <p class="helper">First results are sent immediately after you submit. Subsequent updates arrive at 8:00 AM IST.</p>
+      </div>
+
+      <!-- ── SUBMIT ─────────────────────────────────────────────────────── -->
+      <button type="submit" class="btn-submit" id="submitBtn">
+        🚀 Subscribe &amp; Get Listings Now
+      </button>
+
+    </form>
+  </div><!-- /card -->
+</div><!-- /container -->
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════════════════════ */
+let locData = { states: [], districts: {}, towns: {} };
+
+async function loadLocations() {
+  try {
+    const res = await fetch('/api/locations');
+    locData = await res.json();
+    populateStates();
+  } catch (e) {
+    console.error('Failed to load locations:', e);
+  }
+}
+
+function populateStates() {
+  const sel = document.getElementById('state');
+  locData.states.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    sel.appendChild(opt);
+  });
+}
+
+document.getElementById('state').addEventListener('change', function() {
+  const state = this.value;
+  const distSel = document.getElementById('district');
+  const townSel = document.getElementById('town');
+
+  distSel.innerHTML = '<option value="">— Select District —</option>';
+  townSel.innerHTML = '<option value="">— Select Town (optional) —</option>';
+  distSel.disabled = !state;
+  townSel.disabled = true;
+
+  if (state && locData.districts[state]) {
+    locData.districts[state].forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      distSel.appendChild(opt);
+    });
+    distSel.disabled = false;
+  }
+});
+
+document.getElementById('district').addEventListener('change', function() {
+  const dist = this.value;
+  const townSel = document.getElementById('town');
+  townSel.innerHTML = '<option value="">— Select Town (optional) —</option>';
+  townSel.disabled = true;
+
+  if (dist && locData.towns[dist]) {
+    locData.towns[dist].forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t; opt.textContent = t;
+      townSel.appendChild(opt);
+    });
+    townSel.disabled = false;
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHIP TOGGLE (multi-select checkbox pills)
+═══════════════════════════════════════════════════════════════════════════ */
+function toggleChip(labelEl, groupName) {
+  const cb = labelEl.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+  labelEl.classList.toggle('checked', cb.checked);
+  onChipChange(groupName);
+}
+
+function getCheckedValues(gridId) {
+  return Array.from(
+    document.querySelectorAll(`#${gridId} input[type="checkbox"]:checked`)
+  ).map(cb => cb.value);
+}
+
+function onChipChange(groupName) {
+  if (groupName === 'propertyTypes') {
+    const vals = getCheckedValues('propertyTypeGrid');
+    const show = vals.includes('Residential');
+    document.getElementById('residentialSubSection').classList.toggle('visible', show);
+  }
+  if (groupName === 'purposes') {
+    const vals = getCheckedValues('purposeGrid');
+    const hasBuy  = vals.includes('Buy');
+    const hasRent = vals.includes('Rent');
+    const amtSec = document.getElementById('amountSection');
+    amtSec.style.display = (hasBuy || hasRent) ? 'block' : 'none';
+    document.getElementById('buyRangeGroup').style.display  = hasBuy  ? 'block' : 'none';
+    document.getElementById('rentRangeGroup').style.display = hasRent ? 'block' : 'none';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   VALIDATION
+═══════════════════════════════════════════════════════════════════════════ */
+const EMAIL_RE = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+const PHONE_RE = /^\+[1-9]\d{6,14}$/;
+
+function showErr(id, show) {
+  document.getElementById(id).classList.toggle('visible', show);
+}
+
+function validate() {
+  let ok = true;
+
+  // State
+  const state = document.getElementById('state').value;
+  showErr('state-err', !state); if (!state) ok = false;
+
+  // District
+  const district = document.getElementById('district').value;
+  showErr('district-err', !district); if (!district) ok = false;
+
+  // Property types
+  const ptypes = getCheckedValues('propertyTypeGrid');
+  showErr('propertyType-err', ptypes.length === 0); if (!ptypes.length) ok = false;
+
+  // Residential sub-type
+  if (ptypes.includes('Residential')) {
+    const subs = getCheckedValues('residentialSubGrid');
+    showErr('residentialSub-err', subs.length === 0); if (!subs.length) ok = false;
+  }
+
+  // Purposes
+  const purposes = getCheckedValues('purposeGrid');
+  showErr('purpose-err', purposes.length === 0); if (!purposes.length) ok = false;
+
+  // Buy ranges
+  if (purposes.includes('Buy')) {
+    const br = getCheckedValues('buyRangeGrid');
+    showErr('buyRange-err', br.length === 0); if (!br.length) ok = false;
+  }
+
+  // Rent ranges
+  if (purposes.includes('Rent')) {
+    const rr = getCheckedValues('rentRangeGrid');
+    showErr('rentRange-err', rr.length === 0); if (!rr.length) ok = false;
+  }
+
+  // WhatsApp
+  const wa = document.getElementById('whatsapp').value.replace(/\s|-/g, '');
+  const waOk = PHONE_RE.test(wa);
+  showErr('whatsapp-err', !waOk); if (!waOk) ok = false;
+
+  // Email
+  const em = document.getElementById('email').value.trim();
+  const emOk = EMAIL_RE.test(em);
+  showErr('email-err', !emOk); if (!emOk) ok = false;
+
+  return ok;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FORM SUBMIT
+═══════════════════════════════════════════════════════════════════════════ */
+document.getElementById('listingForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  if (!validate()) {
+    showToast('Please fix the errors highlighted above.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Submitting…';
+
+  const payload = {
+    location_state:       document.getElementById('state').value,
+    location_district:    document.getElementById('district').value,
+    location_town:        document.getElementById('town').value || null,
+
+    property_types:       getCheckedValues('propertyTypeGrid'),
+    residential_subtypes: getCheckedValues('residentialSubGrid') || null,
+    purposes:             getCheckedValues('purposeGrid'),
+
+    amount_ranges_buy:    getCheckedValues('buyRangeGrid') || null,
+    amount_ranges_rent:   getCheckedValues('rentRangeGrid') || null,
+
+    whatsapp_number:      document.getElementById('whatsapp').value.replace(/\s|-/g, ''),
+    email:                document.getElementById('email').value.trim(),
+    frequency:            document.getElementById('frequency').value,
+  };
+
+  // Clean up nulls in arrays
+  if (!payload.residential_subtypes?.length)  payload.residential_subtypes = null;
+  if (!payload.amount_ranges_buy?.length)      payload.amount_ranges_buy    = null;
+  if (!payload.amount_ranges_rent?.length)     payload.amount_ranges_rent   = null;
+
+  try {
+    const res = await fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      showToast('✅ ' + data.message, 'success', 7000);
+      this.reset();
+      resetFormUI();
+    } else {
+      const detail = Array.isArray(data.detail)
+        ? data.detail.map(d => d.msg).join(' | ')
+        : (data.detail || 'Something went wrong.');
+      showToast('❌ ' + detail, 'error', 6000);
+    }
+  } catch (err) {
+    showToast('❌ Network error — please try again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🚀 Subscribe &amp; Get Listings Now';
+  }
+});
+
+function resetFormUI() {
+  // Uncheck all chips
+  document.querySelectorAll('.chip-label').forEach(el => {
+    el.classList.remove('checked');
+    el.querySelector('input').checked = false;
+  });
+  // Hide conditional sections
+  document.getElementById('residentialSubSection').classList.remove('visible');
+  document.getElementById('amountSection').style.display = 'none';
+  document.getElementById('buyRangeGroup').style.display  = 'none';
+  document.getElementById('rentRangeGroup').style.display = 'none';
+  // Reset selects
+  document.getElementById('state').value = '';
+  document.getElementById('district').innerHTML = '<option value="">— Select District —</option>';
+  document.getElementById('district').disabled = true;
+  document.getElementById('town').innerHTML = '<option value="">— Select Town (optional) —</option>';
+  document.getElementById('town').disabled = true;
+  // Clear all error msgs
+  document.querySelectorAll('.error-msg').forEach(el => el.classList.remove('visible'));
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg, type = '', duration = 4000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, duration);
+}
+
+/* ── Init ─────────────────────────────────────────────────────────────────── */
+loadLocations();
+</script>
+</body>
+</html>
